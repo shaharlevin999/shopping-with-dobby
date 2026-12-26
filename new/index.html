@@ -7,7 +7,7 @@
 <title>רשימת הקניות שלנו</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#fff8e9">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="manifest" href="new/manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="הקניות שלנו">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;900&display=swap">
 <style>
@@ -72,7 +72,7 @@ details>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;f
 .ln{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;margin-bottom:10px}.ln .tx{flex:1}.ln h3{font-size:16.5px;overflow-wrap:anywhere}.ln .am{text-align:end;font-weight:700;font-size:16px}.ln .am small{display:block;font-weight:500;color:var(--soft)}
 .pay{color:var(--green);font-weight:700;text-align:center;font-size:17px;margin:26px 0 8px}
 #out{height:150px;direction:rtl;margin-top:12px}
-/* me */
+/* me */#pt{margin-top:4px}#v-me .of .btns:not(:has(>:not([hidden]))){display:none}
 #v-me .big{width:184px;height:184px;margin:26px auto 14px;position:relative}#v-me .big .av{width:184px;height:184px;font-size:70px;box-shadow:0 0 0 5px #fff,0 4px 16px 4px #7a4a1a26}#pen{position:absolute;right:auto;left:2px;bottom:2px;width:48px;height:48px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 16px;margin-bottom:14px;font-weight:600;font-size:17px;cursor:pointer}.sw input{appearance:none;-webkit-appearance:none;width:54px;height:33px;min-height:0;border:0;border-radius:99px;background:#a8968a;position:relative;flex:none;cursor:pointer;padding:0;transition:background .15s}.sw input::after{content:"";position:absolute;top:4px;right:25px;width:25px;height:25px;border-radius:50%;background:#fff;transition:right .15s}.sw input:checked{background:var(--green)}.sw input:checked::after{right:4px}
 dialog{border:0;border-radius:24px;padding:20px;width:min(100% - 24px,460px);color:var(--ink);background:#fff;max-height:85dvh}dialog::backdrop{background:#31190e80}.cs{padding:12px 0;border-bottom:1px solid var(--hair)}.cs div:first-child{display:flex;justify-content:space-between;align-items:baseline}.cs strong{font-size:21px}.bar{height:9px;border-radius:9px;background:#f5ebd9;margin:7px 0}.bar i{display:block;height:100%;border-radius:9px;background:var(--line)}.win .bar i{background:var(--green)}
@@ -94,7 +94,7 @@ dialog{border:0;border-radius:24px;padding:20px;width:min(100% - 24px,460px);col
  <label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="13" cy="10.5" r="7.5"/><path d="M7.5 16 3 20.500"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="מה חסר בבית?" aria-label="חיפוש מוצר"><button type="button" id="qx" aria-label="ניקוי החיפוש" hidden>✕</button></label>
  <div id="res" hidden></div>
  <div id="home">
-  <section id="stp"><h2><span aria-hidden="true">⭐</span>הקבועים שלנו</h2><div class="tiles" id="tiles"></div><p class="soft" id="stn" hidden>לחצו על מוצר ברשימה ובחרו ״הוספה לקבועים״. מוצרים שהזמנתם פעמיים יופיעו כאן לבד.</p></section>
+  <section id="stp"><h2><span aria-hidden="true">⭐</span>הקבועים שלנו</h2><div class="tiles" id="tiles"></div><p class="soft" id="stn" hidden>מוצר שהזמנתם פעמיים יופיע כאן לבד, וירד אם לא הזמנתם אותו בשתי ההזמנות האחרונות.</p></section>
   <div id="list"></div>
   <div class="card" id="empty"><h3 id="et">טוען את הרשימה…</h3><p class="soft" id="ep"></p></div>
   <details class="card fold"><summary>הזמנות קודמות</summary><p class="soft">שמירת הרשימה מאפשרת לשכפל אותה בפעם הבאה.</p><div class="btns"><button class="alt" id="sv">לשמור ולהתחיל רשימה חדשה</button><button class="alt" id="clr" hidden>ריקון הרשימה</button></div><div id="olds"></div></details>
@@ -117,7 +117,7 @@ dialog{border:0;border-radius:24px;padding:20px;width:min(100% - 24px,460px);col
  <label class="card sw">מבצעים על מה שאנחנו קונים<input type="checkbox" role="switch" data-pf="promo"></label>
  <label class="card sw">כנראה נגמר בבית<input type="checkbox" role="switch" data-pf="out"></label>
  <label class="card sw">עדכונים ברשימה<input type="checkbox" role="switch" data-pf="list"></label>
- <p class="soft">בינתיים מבצעים ועדכונים מופיעים רק בתוך האפליקציה. ״כנראה נגמר״ והתראות לטלפון עוד לא פעילים, אבל הבחירה שלכם נשמרת.</p>
+ <div class="card of"><h3>התראות לטלפון</h3><p class="soft" id="pt"></p><div class="btns"><button class="go" id="pon" hidden>הפעלת התראות</button><button class="alt" id="ptest" hidden>שליחת התראת ניסיון</button><button class="alt" id="poff" hidden>כיבוי במכשיר הזה</button></div></div>
  <details class="card fold"><summary>מחירים</summary><p id="pinfo"></p><p class="soft" style="margin-top:6px">מחירי ייחוס בלבד. מלאי, מבצעים ומחיר סופי בודק דובי באתרים.</p><div class="btns"><button class="alt" id="lk">חיבור הלפטופ לעדכון אוטומטי</button><button class="alt" id="ld">טעינת קובץ מחירים ידנית</button></div></details>
  <div class="btns" style="margin-top:20px"><button class="alt" id="out2">התנתקות</button></div>
 </div></main>
@@ -176,10 +176,102 @@ const DEP=[
 ];
 const dept=n=>{n=String(n||'').toLowerCase().replace(/["׳״']/g,'');for(const d of DEP)if(d[3]?.test(n))return d[0];return'pantry'};
 DEP.push(['pantry','מזווה וכל השאר','🧺']);const DORD=['veg','dairy','bread','meat','coffee','snack','drink','frozen','pantry','clean','care','baby','pets'],DM=Object.fromEntries(DEP.map(d=>[d[0],d])),dc=new Map,depOf=n=>{let d=dc.get(n);if(!d)dc.set(n,d=dept(n));return d};
+// Pictures for products without a real photo: a drawing when art/p/<name>.webp exists, otherwise an emoji. Later rows are checked first.
+const DRAWN=new Set([]),PROD=[['tomato','veg','🍅',W('עגבני')],
+['cherry','veg','🍅',W('עגבני\\S* שרי')],
+['cucumber','veg','🥒',W('מלפפון')],
+['eggplant','veg','🍆',W('חציל')],
+['onion','veg','🧅',W('בצל')],
+['greenonion','veg','',W('בצל ירוק')],
+['potato','veg','🥔',W('תפוא|תפוחי? אדמה')],
+['sweetpotato','veg','🍠',W('בטטה')],
+['carrot','veg','🥕',W('גזר')],
+['pepper','veg','🫑',W('פלפל')],
+['hotpepper','veg','🌶️',W('פלפל\\S* חריף')],
+['zucchini','veg','',W('קישוא')],
+['cabbage','veg','',W('כרוב')],
+['cauliflower','veg','',W('כרובית')],
+['broccoli','veg','🥦',W('ברוקולי')],
+['lettuce','veg','🥬',W('חסה')],
+['corn','veg','🌽',W('תירס')],
+['pumpkin','veg','🎃',W('דלעת')],
+['squash','veg','',W('דלורית')],
+['beet','veg','',W('סלק')],
+['radish','veg','',W('צנון')],
+['kohlrabi','veg','',W('קולורבי')],
+['fennel','veg','',W('שומר')],
+['celery','veg','',W('סלרי')],
+['artichoke','veg','',W('ארטישוק')],
+['garlic','veg','🧄',W('שום')],
+['ginger','veg','🫚',W('זנגביל')],
+['mushroom','veg','🍄',W('פטריות')],
+['beans','veg','🫛',W('אפונה')],
+['herbs','veg','🌿',W('(?:פטרוזיליה|כוסברה|שמיר|נענע|בזיליקום|עירית)')],
+['spinach','veg','🥬',W('(?:תרד|רוקט)')],
+['lemon','veg','🍋',W('לימון')],
+['orange','veg','🍊',W('תפוז')],
+['mandarin','veg','🍊',W('קלמנטינ')],
+['grapefruit','veg','',W('(?:אשכולית|פומל)')],
+['apple','veg','🍎',W('תפוח(?!י? אדמה)')],
+['pear','veg','🍐',W('אגס')],
+['banana','veg','🍌',W('בננ')],
+['grapes','veg','🍇',W('ענבים')],
+['strawberry','veg','🍓',W('תות')],
+['watermelon','veg','🍉',W('אבטיח')],
+['melon','veg','🍈',W('מלון')],
+['mango','veg','🥭',W('מנגו')],
+['pineapple','veg','🍍',W('אננס')],
+['kiwi','veg','🥝',W('קיווי')],
+['avocado','veg','🥑',W('אבוקדו')],
+['peach','veg','🍑',W('(?:אפרסק|נקטרינה|משמש)')],
+['plum','veg','',W('שזיפ')],
+['cherryfruit','veg','🍒',W('דובדבן')],
+['pomegranate','veg','',W('רימון')],
+['persimmon','veg','',W('אפרסמון')],
+['date','veg','',W('תמר')],
+['fig','veg','',W('תאנ')],
+['beef','meat','🥩',W('(?:בקר|בשר|סטייק|אנטריקוט|צלי|שריר|כתף|צלעות|אסאדו|כבש|טלה|גולש|נתח)')],
+['minced','meat','🥩',W('(?:בשר טחון|קבב|המבורגר)')],
+['fish','meat','🐟',W('(?:דג|דגי|סלמון|אמנון|דניס|לברק|בורי|קרפיון|טונה|מקרל|פילה)')],
+['sausage','meat','🌭',W('(?:נקניק|סלמי|פסטרמה)')],
+['chicken','meat','🍗',W('(?:עוף|פרגי|כרעיים|שוקיים|כנפיים|חזה|פטם|ירכיים|הודו)')],
+['milk','dairy','🥛',W('חלב')],
+['eggs','dairy','🥚',W('ביצ')],
+['cheese','dairy','🧀',W('(?:גבינ|צהובה|גאודה|עמק|אמנטל|צדר|מוצרלה|פרמז|קממבר)')],
+['whitecheese','dairy','',W('(?:קוטג|בולגרית|צפתית|פטה|ריקוטה|לבנה)')],
+['butter','dairy','🧈',W('(?:חמאה|לורפק|מרגרינה)')],
+['yogurt','dairy','',W('(?:יוגורט|מעדן|שמנת)')],
+['bread','bread','🍞',W('לחם')],
+['challah','bread','',W('חל(?:ה|ות)')],
+['pita','bread','🫓',W('(?:פית|לאפה|טורטי)')],
+['rolls','bread','🥖',W('(?:לחמני|באגט|בגט)')],
+['pastry','bread','🥐',W('(?:קרואסון|מאפה|בורקס|רוגלך)')],
+['almonds','snack','🌰',W('(?:שקד|אגוז|פקאן|קשיו|פיסטוק|ערמון|פיצוח)')],
+['peanuts','snack','🥜',W('(?:בוטנ|במבה)')],
+['chocolate','snack','🍫',W('(?:שוקולד|חטיף שוק)')],
+['cookies','snack','🍪',W('(?:עוגי|ביסקוויט|וופל)')],
+['seeds','snack','',W('גרעיני')],
+['wine','drink','🍷',W('(?:יין|מרלו|קברנה)')],
+['beer','drink','🍺',W('בירה')],
+['water','drink','💧',W('(?:מים|סודה)')],
+['juice','drink','🧃',W('מיץ')],
+['rice','pantry','🍚',W('אורז')],
+['pasta','pantry','🍝',W('(?:פסטה|ספגטי|פתיתים|אטריות)')],
+['oil','pantry','🫒',W('(?:שמן|זית)')],
+['olives','pantry','🫒',W('זיתים')],
+['legumes','pantry','🫘',W('(?:שעועית|עדשים|חומוס|פול|לוביה)')],
+['canned','pantry','🥫',W('(?:שימורי|רסק|טונה)')],
+['honey','pantry','🍯',W('(?:דבש|ריבה)')],
+['salt','pantry','🧂',W('(?:מלח|תבלין|פלפל שחור|פפריקה|כמון)')],
+['flour','pantry','',W('(?:קמח|סוכר)')],
+['paper','clean','🧻',W('(?:נייר|מגבת נייר|מגבות)')],
+['trashbags','clean','',W('(?:שקיות|שקית)')],
+['soap','care','🧼',W('סבון')],
+['toothbrush','care','🪥',W('(?:משחת שיניים|מברשת שיניים)')]].reverse(),kindOf=n=>{const d=depOf(n),t=String(n||'').toLowerCase().replace(/["׳״']/g,'');return PROD.find(p=>p[1]===d&&p[3].test(t))};
 let rem=new Map,pend={},photos={},olds=[],ready=false,mode='wait',db=null,as=null,dls=null,busy=false,timer=0,draft={},passet='',undo=null,tt=0,upFor=null;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 pend=load('gl-pend',{});let ppl=[],me=load('gl-who',''),adding=false;
-const nameOf=id=>P[id]?.name||items().find(x=>x.id===id)?.name||'',icon=()=>'<i aria-hidden="true">🧺</i>',draw1=id=>icon(nameOf(id)),okImg=x=>/^data:image\/jpeg;base64,[\w+/=]+$/.test(x||'')?x:'',bad=new Set,barOf=id=>{const b=P[id]?.bar||(/^g\d{13}$/.test(id)?id.slice(1):'');return /^\d{12,13}$/.test(b)&&!bad.has(b)?b:''};
+const nameOf=id=>P[id]?.name||items().find(x=>x.id===id)?.name||'',icon=n=>{const k=kindOf(n);return k&&DRAWN.has(k[0])?`<img src="art/p/${k[0]}.webp" alt="">`:`<i aria-hidden="true">${k?.[2]||(depOf(n)==='pantry'?'🧺':DM[depOf(n)][2])}</i>`},draw1=id=>icon(nameOf(id)),okImg=x=>/^data:image\/jpeg;base64,[\w+/=]+$/.test(x||'')?x:'',bad=new Set,barOf=id=>{const b=P[id]?.bar||(/^g\d{13}$/.test(id)?id.slice(1):'');return /^\d{12,13}$/.test(b)&&!bad.has(b)?b:''};
 const pic=id=>okImg(photos[id])?`<img src="${okImg(photos[id])}" alt="">`:barOf(id)?`<img src="https://img.rami-levy.co.il/product/${barOf(id)}/small.jpg" data-b="${barOf(id)}" data-id="${esc(id)}" loading="lazy" referrerpolicy="no-referrer" alt="">`:draw1(id);
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.b){if(navigator.onLine)bad.add(i.dataset.b);const p=i.parentNode;if(p)p.innerHTML=draw1(i.dataset.id)}},true);
 const items=()=>{const m=new Map(rem);for(const k in pend)pend[k]?m.set(k,pend[k]):m.delete(k);return [...m].map(([id,d])=>({id,...d})).sort((a,b)=>(b.at||0)-(a.at||0))};
@@ -196,7 +288,7 @@ async function flush(){if(!db||busy||mode==='ro')return stat();busy=true;
   catch(e){mode=e?.code==='invalid_argument'||e?.code==='not_granted'?'ro':'off';break}}
  keep('gl-pend',pend);busy=false;stat();if(mode!=='ro'&&Object.keys(pend).length)setTimeout(flush,mode==='off'?6000:300)}
 
-function add(id,qty,unit,name){const o=items().find(x=>x.id===id),d={qty,unit,note:'',by:me,at:Date.now()};if(name)d.name=name;else if(P[id]?.file){d.name=P[id].name;d.known=true}
+function add(id,qty,unit,name){const o=items().find(x=>x.id===id),d={qty,unit,note:'',by:me,at:Date.now()};if(name)d.name=name;else if(P[id]){d.name=P[id].name;d.known=true}if(P[id]?.bar)d.bar=P[id].bar
  if(o){const n={...o};delete n.id;if(n.unit===unit)n.qty=+(o.qty+qty).toFixed(2);else{n.qty=qty;n.unit=unit}const was={...o};delete was.id;put(id,n);toast('כבר ברשימה, הכמות עודכנה ל-'+n.qty,()=>put(id,was))}
  else{put(id,d);toast('נוסף לרשימה',()=>put(id,null))}}
 const norm=s=>s.toLowerCase().replace(/["׳״']/g,'');
@@ -215,11 +307,11 @@ $('res').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b
  if(a==='free'){const n=$('q').value.trim();add('free-'+Date.now().toString(36),1,'unit',n);$('q').value='';results();$('q').focus();return}
  if(a==='add')add1(id);else bump(id,a)};
 $('q').oninput=results;$('qx').onclick=()=>{$('q').value='';results();$('q').focus()};
-// Staples: starred by hand, or bought in at least two saved orders.
+// Staples: bought in two orders or more. A product missing from the last two orders drops off.
 let star={},stap=new Map;
-function drawStap(){const n={},nm={};for(const o of olds)for(const k in o.items||{})if(!k.startsWith('free-')){n[k]=(n[k]||0)+1;nm[k]||=o.items[k].name}
- const ids=[...new Set([...Object.keys(star).filter(k=>star[k]),...Object.keys(n).filter(k=>n[k]>1&&star[k]!==false).sort((a,b)=>n[b]-n[a])])].slice(0,20);
- stap=new Map(ids.map(k=>[k,{name:P[k]?.name||star[k]?.name||nm[k]||'מוצר'}]));$('stn').hidden=!!ids.length;$('tiles').hidden=!ids.length;
+function drawStap(){const n={},nm={},os=[...olds].sort((a,b)=>b.at-a.at);for(const o of os)for(const k in o.items||{})if(!k.startsWith('free-')){n[k]=(n[k]||0)+1;nm[k]||=o.items[k].name}
+ const ids=Object.keys(n).filter(k=>n[k]>1&&star[k]!==false&&os.slice(0,2).some(o=>k in(o.items||{}))).sort((a,b)=>n[b]-n[a]).slice(0,30);
+ stap=new Map(ids.map(k=>[k,{name:P[k]?.name||nm[k]||'מוצר'}]));$('stn').hidden=!!ids.length;$('tiles').hidden=!ids.length;
  const h=ids.map(k=>`<button class="tile" data-id="${esc(k)}" aria-label="הוספת ${esc(stap.get(k).name)}"><span class="pic">${okImg(photos[k])||barOf(k)?pic(k):icon(stap.get(k).name)}</span><em aria-hidden="true">+</em>${prefs.promo!==false&&deal(P[k])?'<span class="tag">מבצע</span>':''}<span class="nm">${esc(stap.get(k).name)}</span></button>`).join('');if($('tiles').dataset.h!==h){$('tiles').dataset.h=h;$('tiles').innerHTML=h}}
 $('tiles').onclick=e=>{const b=e.target.closest('.tile');if(b&&ready)add1(b.dataset.id)};
 const setStar=async(id,v)=>{const was=star;star={...star,[id]:v};drawStap();draw();try{await db.collection('config').doc('staples').set(star)}catch{star=was;drawStap();draw();toast('לא נשמר. נסו שוב כשיש חיבור')}};
@@ -229,6 +321,16 @@ function drawWho(){$('who').innerHTML=[...ppl].sort((a,b)=>(b.name===me)-(a.name
 // The portraits are stored encrypted. The key is in the database, which only the two members can read.
 const faces=async k=>{try{const b=new Uint8Array(await(await fetch('art/people.bin?2')).arrayBuffer()),K=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);face=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},K,b.slice(12))));drawWho();redraw()}catch{}};
 $('v-me').onchange=async e=>{const k=e.target.dataset.pf;if(!k||!me)return;const was=prefs;prefs={...prefs,[k]:e.target.checked};drawStap();draw();try{await db.collection('config').doc('prefs-'+me).set(prefs)}catch{prefs=was;drawWho();drawStap();toast('הבחירה לא נשמרה. נסו שוב כשיש חיבור')}};
+// Phone notifications. iPhone allows them only when the app was opened from the Home Screen.
+const canPush='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),home=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let pub='',sub=null,pbusy=false;
+const subId=async u=>'sub-'+[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u)))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join(''),saveSub=async()=>db.collection('config').doc(await subId(sub.endpoint)).set({who:me,sub:JSON.parse(JSON.stringify(sub)),at:Date.now()});
+function drawPush(){const no=canPush&&Notification.permission==='denied',need=!canPush&&ios&&!home;$('pt').textContent=sub?'ההתראות פועלות במכשיר הזה.':need?'באייפון צריך קודם להוסיף את האפליקציה למסך הבית: לוחצים על כפתור השיתוף בספארי, בוחרים ״הוספה למסך הבית״, פותחים משם, נכנסים ומפעילים כאן.':!canPush?'הדפדפן הזה לא תומך בהתראות.':no?'ההתראות חסומות. מאשרים אותן בהגדרות הטלפון או הדפדפן, ואז חוזרים לכאן.':'דובי יעדכן אתכם גם כשהאפליקציה סגורה. מפעילים בכל טלפון בנפרד.';$('pon').hidden=!!sub||!canPush||no;$('pon').disabled=pbusy||!pub;$('ptest').hidden=$('poff').hidden=!sub;$('ptest').disabled=$('poff').disabled=pbusy}
+const pdo=async f=>{if(pbusy)return;pbusy=true;drawPush();try{await f()}catch{toast('לא הצלחנו. בדקו את החיבור ונסו שוב')}finally{pbusy=false;drawPush()}};
+$('pon').onclick=()=>pdo(async()=>{if(await Notification.requestPermission()!=='granted')return toast('ההתראות לא אושרו');const g=await navigator.serviceWorker.ready;sub=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pub});try{await saveSub()}catch(e){await sub.unsubscribe().catch(()=>{});sub=null;throw e}toast((await store.pushTest(sub.endpoint))?'ההתראות הופעלו. נשלחה התראת ניסיון':'ההתראות הופעלו, אבל התראת הניסיון לא נשלחה')});
+$('ptest').onclick=()=>pdo(async()=>toast((await store.pushTest(sub.endpoint))?'נשלחה התראת ניסיון':'ההתראה לא נשלחה. כבו והפעילו שוב'));
+const pushOff=async()=>{if(!sub)return;const id=await subId(sub.endpoint);await db.collection('config').doc(id).delete();await sub.unsubscribe().catch(()=>{});sub=null};
+$('poff').onclick=()=>pdo(async()=>{await pushOff();toast('ההתראות כובו במכשיר הזה')});
+const pushInit=async()=>{drawPush();if(!canPush)return;try{const g=await navigator.serviceWorker.getRegistration();sub=await g?.pushManager.getSubscription()||null;if(sub&&Notification.permission!=='granted')sub=null;if(sub&&me)await saveSub()}catch{}drawPush()};
 $('pen').onclick=()=>{if(!db||!me)return toast('אין חיבור כרגע');upFor='who-'+me;$('file').click()};
 // Screens: list, #dubi, #me. The phone's back button works.
 const barShow=()=>{const on=!location.hash.slice(1)&&!$('q').value.trim()&&!$('app').hidden;$('bar').hidden=!on;$('bar').classList.toggle('hasbar',on)};
@@ -249,7 +351,7 @@ function draw(){const L=items(),box=$('list');$('clr').hidden=!L.length;$('empty
    li.querySelector('h3').textContent=c?.name||x.name||'מוצר';const sb=(x.by?av(x.by):'')+(c||x.known?`<span>${esc(sizeOf(c))}</span>`:'<span>צריך לבחור מוצר מדויק</span>')+(prefs.promo!==false&&deal(c)?'<span class="tag">מבצע</span>':'')+(x.note?`<span>״${esc(x.note)}״</span>`:'');const se=li.querySelector('.sub');if(se.dataset.h!==sb){se.dataset.h=sb;se.innerHTML=sb}
    const lk=see(c);if(li.dataset.l!==lk){li.dataset.l=lk;li.querySelector('.lk').innerHTML=lk}
    li.querySelector('.step b').innerHTML=qty(+x.qty||0,x.unit);const nt=li.querySelector('[data-a=note]');if(document.activeElement!==nt)nt.value=x.note||'';li.querySelector('select').value=x.sub||'';
-   const st=li.querySelector('[data-a=star]');st.hidden=x.id.startsWith('free-');st.textContent=stap.has(x.id)?'הסרה מהקבועים':'הוספה לקבועים';const un=li.querySelector('[data-a=unit]');un.hidden=!(c?.sold==='kg'&&c.avg);un.textContent=x.unit==='kg'?'לפי יחידות':'לפי משקל';
+   const st=li.querySelector('[data-a=star]');st.hidden=!stap.has(x.id)&&star[x.id]!==false;st.textContent=stap.has(x.id)?'להסתיר מהקבועים':'להחזיר לקבועים';const un=li.querySelector('[data-a=unit]');un.hidden=!(c?.sold==='kg'&&c.avg);un.textContent=x.unit==='kg'?'לפי יחידות':'לפי משקל';
    const op=openIt.has(x.id);li.querySelector('.more').hidden=!op;li.querySelector('.open').setAttribute('aria-expanded',op)});
   while(ul.children.length>by[k].length)ul.lastElementChild.remove()}
  for(const[k]of nodes)if(!seen.has(k))nodes.delete(k);
@@ -258,7 +360,7 @@ const cur=id=>{const o=items().find(x=>x.id===id);if(!o)return null;const n={...
 $('list').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('li').dataset.id,a=b.dataset.a,o=cur(id);if(!o)return;
  if(a==='open'){openIt.has(id)?openIt.delete(id):openIt.add(id);draw()}
  if(a==='+'||a==='-')bump(id,a);
- if(a==='star')setStar(id,stap.has(id)?false:{name:P[id]?.name||o.name||'מוצר'});
+ if(a==='star')setStar(id,!stap.has(id));
  if(a==='unit')put(id,{...o,unit:o.unit==='kg'?'unit':'kg',qty:1});
  if(a==='rm'){put(id,null);toast('הוסר מהרשימה',()=>put(id,o))}
  if(a==='pic'){if(!db)return toast('אין חיבור כרגע');upFor=id;$('file').click()}};
@@ -421,7 +523,7 @@ $('cc').onclick=()=>{const n=begin('f');copy(csv(n.o).text,'העגלה הועת�
 const saveOrder=$('sv').onclick=async()=>{const L=items(),o=oid();if(!db)return void toast('אי אפשר לשמור הזמנה בלי חיבור');const it={};L.forEach(({id,...d})=>it[id]=d);
  try{await db.collection('orders').doc(o).set({at:Date.now(),items:it});L.forEach(x=>put(x.id,null));toast('ההזמנה נשמרה והרשימה ריקה',()=>L.forEach(({id,...d})=>put(id,d)));return true}catch{toast('ההזמנה לא נשמרה, הרשימה נשארה כמו שהיא')}};
 function drawOld(){$('olds').innerHTML=olds.map((o,i)=>`<div class="old"><span>${new Date(o.at).toLocaleDateString('he-IL')} · ${Object.keys(o.items||{}).length} מוצרים</span><button class="alt" data-i="${i}">שכפול</button></div>`).join('')}
-$('olds').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||!ready)return;const it=olds[b.dataset.i].items,have=new Set(items().map(x=>x.id)),nw=Object.keys(it).filter(k=>!have.has(k));nw.forEach((k,i)=>put(k,{...it[k],at:Date.now()+i}));toast(nw.length?nw.length+' מוצרים נוספו לרשימה':'כל המוצרים כבר ברשימה',nw.length?()=>nw.forEach(k=>put(k,null)):null)};
+$('olds').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||!ready)return;const it=olds[b.dataset.i].items,have=new Set(items().map(x=>x.id)),nw=Object.keys(it).filter(k=>!have.has(k));nw.forEach((k,i)=>put(k,{...it[k],by:me,at:Date.now()+i}));toast(nw.length?nw.length+' מוצרים נוספו לרשימה':'כל המוצרים כבר ברשימה',nw.length?()=>nw.forEach(k=>put(k,null)):null)};
 addEventListener('beforeunload',e=>{if(mode!=='local'&&Object.keys(pend).length)e.preventDefault()});
 addEventListener('online',flush);
 
@@ -429,14 +531,15 @@ const saveFile=(n,t,m)=>{const a=document.createElement('a');a.href=URL.createOb
 async function boot(){rem=new Map(load('gl-items',[]));if(rem.size)ready=true;view();draw();drawRun();drawWho();drawStap();results();db=store.db;
   const w=setTimeout(()=>{{mode='off';$('et').textContent='לא הצלחנו להגיע לרשימה';$('ep').textContent='ממשיכים לנסות. בדקו את החיבור לאינטרנט.';stat()}},10000);
  db.collection('items').onSnapshot(s=>{const old=rem,wasOn=ready&&mode==='ok';rem=new Map(s.docs.map(d=>[d.id,d.data()]));if(wasOn&&prefs.list!==false){const nw=[...rem].filter(([k,v])=>!old.has(k)&&v.by&&v.by!==me&&Date.now()-v.at<18e4);if(nw.length)toast(nw[0][1].by+': נוסף '+(nw.length>1?nw.length+' מוצרים':P[nw[0][0]]?.name||nw[0][1].name||'מוצר'))}keep('gl-items',[...rem]);if(!s.metadata.fromCache){clearTimeout(w);if(!ready){ready=true;results()}if(mode!=='ro')mode='ok';if(Object.keys(pend).length)flush()}draw()},()=>{clearTimeout(w);mode='off';draw()});
- store.people().then(l=>{ppl=l;me=l.find(x=>x.mine)?.name||me;keep('gl-who',me);db.collection('config').doc('prefs-'+me).onSnapshot(s=>{prefs=s.exists?s.data():{};drawWho();drawStap();draw()},()=>{});keep('gl-ppl',ppl);drawWho();draw()}).catch(()=>{ppl=load('gl-ppl',[]);drawWho();draw()});
+ store.people().then(l=>{ppl=l;me=l.find(x=>x.mine)?.name||me;keep('gl-who',me);db.collection('config').doc('prefs-'+me).onSnapshot(s=>{prefs=s.exists?s.data():{};drawWho();drawStap();draw()},()=>{});pushInit();keep('gl-ppl',ppl);drawWho();draw()}).catch(()=>{ppl=load('gl-ppl',[]);drawWho();draw()});
  db.collection('config').doc('prices').onSnapshot(async s=>{const a=s.data()?.at;if(!a||a===passet)return;passet=a;try{useFile(JSON.parse(await store.loadPrices(a)));dc.clear();redraw();drawStap();drawRun();results()}catch{passet='';toast('קובץ המחירים לא נטען. מוצגים המחירים הקודמים')}},()=>{});
  db.collection('config').doc('ava').onSnapshot(s=>{const k=s.data()?.k;if(k&&!Object.keys(face).length)faces(k)},()=>{});
+ db.collection('config').doc('push').onSnapshot(s=>{pub=s.data()?.pub||'';drawPush()},()=>{});
  db.collection('config').doc('staples').onSnapshot(s=>{star=s.exists?s.data():{};drawStap();draw()},()=>{});
  db.collection('config').doc('dubi').onSnapshot(s=>{const d=s.exists?s.data():null;if(JSON.stringify(d)!==JSON.stringify(run)){run=d;drawRun()}},()=>{});
  db.collection('photos').onSnapshot(s=>{const j=s.docs.map(d=>d.id+(d.data().img||'').length).join();if(j===photoKey)return;photoKey=j;photos=Object.fromEntries(s.docs.map(d=>[d.id,d.data().img]));drawWho();redraw();drawStap();results()},()=>{});
  db.collection('orders').orderBy('at','desc').limit(12).onSnapshot(s=>{olds=s.docs.map(d=>d.data());drawOld();drawStap();draw()},()=>{})}
-$('out2').onclick=async()=>{if(Object.keys(pend).length)return toast('יש שינויים שעוד לא נשמרו. נסו שוב כשיש חיבור');for(const k of ['gl-items','gl-ppl','gl-who','gl-pend'])try{localStorage.removeItem(k)}catch{}await store.signOut();location.reload()};
+$('out2').onclick=async()=>{if(Object.keys(pend).length)return toast('יש שינויים שעוד לא נשמרו. נסו שוב כשיש חיבור');for(const k of ['gl-items','gl-ppl','gl-who','gl-pend'])try{localStorage.removeItem(k)}catch{}try{await pushOff()}catch{}await store.signOut();location.reload()};
 $('gf').onsubmit=async e=>{e.preventDefault();const up=e.submitter?.name==='up',b=[...$('gf').querySelectorAll('button')];b.forEach(x=>x.disabled=true);$('ge').textContent='רק רגע…';const m=await store.sign(up,$('gm').value.trim(),$('gp').value);b.forEach(x=>x.disabled=false);$('ge').textContent=m;if(!m){$('gp').value='';enter()}};
 let photoKey='';let on=false;const enter=()=>{$('gate').hidden=true;$('app').hidden=false;if(!on){on=true;boot()}};
 store.ready().then(ok=>{if(ok)enter();else{$('gate').hidden=false}});
