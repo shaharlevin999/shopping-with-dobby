@@ -33,7 +33,7 @@ jobs:
           import gzip, json, pathlib, sys, time
           d = json.loads(pathlib.Path('laptop/prices.json').read_text(encoding='utf-8'))
           n = [sum(1 for x in d['items'] if x[6 + i]) for i in range(3)]
-          print(n, d['dates'], d['stores'])
+          print(n, d['dates'], d['stores'], {k: len(v) for k, v in d['promos'].items()})
           if len(d['items']) < 20000 or min(n) < 5000: sys.exit('The file looks incomplete, so the previous one stays.')
           o = pathlib.Path('out'); o.mkdir()
           for f in pathlib.Path('laptop').glob('*.json'): (o / (f.name + '.gz')).write_bytes(gzip.compress(f.read_bytes(), mtime=0))
