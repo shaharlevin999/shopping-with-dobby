@@ -1,0 +1,4 @@
+__pycache__/
+dobby_key.json
+prices.json
+last_*.json
