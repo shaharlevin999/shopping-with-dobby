@@ -41,11 +41,12 @@ async function test(req: Request) {
 async function tick() {
   const k = await keys(), subs = await getSubs(); if (!subs.length) return { subs: 0 };
   const docs = await sql`select collection, id, data from public.docs where collection in ('items', 'orders') or (collection = 'config' and id like 'prefs-%')`;
-  const sent = new Set<string>((await sql`select key from private.push_sent`).map(r => r.key)), now = Date.now(), today = new Date().toLocaleDateString('sv', { timeZone: 'Asia/Jerusalem' }), hour = +new Date().toLocaleString('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hour12: false });
+  const sent = new Set<string>((await sql`select key from private.push_sent`).map(r => r.key)), now = Date.now(), today = new Date().toLocaleDateString('sv', { timeZone: 'Asia/Jerusalem' }), hour = +new Date().toLocaleString('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hour12: false }) % 24;
   const items = docs.filter(d => d.collection === 'items').map(d => ({ id: d.id, ...d.data })), orders = docs.filter(d => d.collection === 'orders').map(d => d.data), pref = (w: string, p: string, d: boolean) => docs.find(x => x.id === 'prefs-' + w)?.data?.[p] ?? d;
   const jobs: [string, object][] = [], mark: string[] = [], who = [...new Set(subs.map(s => s.data.who))];
   const add = (p: string, d: boolean, m: { from?: string } | null) => { if (m) for (const w of who) if (w !== m.from && pref(w, p, d)) jobs.push([w, m]); };
-  const l = listNews(items, sent, now); mark.push(...l.mark); l.out.forEach(m => add('list', true, m));
+  // Quiet from midnight to 8:00. What was added at night is told together in the first hour of the morning.
+  if (hour >= 8) { const l = listNews(items, sent, now, hour === 8 ? 324e5 : 18e5); mark.push(...l.mark); l.out.forEach(m => add('list', true, m)); }
   if (hour >= 9 && hour < 21) {
     const o = outNews(orders, new Set(items.map(x => x.id)), sent, now); mark.push(...o.mark); add('out', false, o.out);
     const [f] = await sql`select updated_at::text as at from public.price_file where id = 1`, [st] = await sql`select v from private.push_conf where k = 'price'`;

@@ -30,9 +30,9 @@ export function staples(orders) {
   return Object.keys(n).filter(k => n[k] > 1 && o.slice(0, 2).some(x => k in (x.items || {}))).sort((a, b) => n[b] - n[a]);
 }
 const itemKey = x => `item:${x.id}:${x.at}`;
-// New items of the other person, once they stopped adding for a minute. Old ones are marked without a message.
-export function listNews(items, sent, now) {
-  const fresh = items.filter(x => !sent.has(itemKey(x))), quiet = fresh.filter(x => !x.by || now - x.at > 18e5), mark = quiet.map(itemKey), out = [], by = {};
+// New items of the other person, once they stopped adding for a minute. Older than maxAge are marked without a message.
+export function listNews(items, sent, now, maxAge = 18e5) {
+  const fresh = items.filter(x => !sent.has(itemKey(x))), quiet = fresh.filter(x => !x.by || now - x.at > maxAge), mark = quiet.map(itemKey), out = [], by = {};
   for (const x of fresh) if (!quiet.includes(x)) (by[x.by] ||= []).push(x);
   for (const w in by) { const l = by[w], last = Math.max(...l.map(x => x.at)), first = Math.min(...l.map(x => x.at)); if (now - last < 6e4 && now - first < 6e5) continue; mark.push(...l.map(itemKey)); out.push({ from: w, title: 'הרשימה שלנו', body: `${w}: ${l.length === 1 ? 'נוסף' : 'נוספו'} ${names(l.sort((a, b) => a.at - b.at).map(x => x.name || 'מוצר'))}`, tag: 'list' }); }
   return { mark, out };
