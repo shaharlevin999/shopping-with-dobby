@@ -318,13 +318,13 @@ $('rd').onclick=async()=>{const r=parse($('rep').value),ask='אין בהודעה
  if(!r.S.length&&!r.M.length&&!r.T.length&&!r.R.length)return toast('לא מצאתי בהודעה את הבלוק לאפליקציה',null),$('out').hidden=false,$('out').value=ask,$('warn').textContent='שלחו לדובי את הטקסט שבתיבה למטה, והדביקו את מה שיחזיר.';
  if(r.o!==run.o)return toast(r.o?`זו תשובה להזמנה אחרת (${r.o})`:'חסר מספר הזמנה בתשובה. מעתיקים את כל הבלוק');
  $('out').hidden=true;const ok=await setRun(r.R.length?{...run,step:4,R:r.R,C:r.C}:{...run,step:2,S:r.S,M:r.M,T:r.T,ans:{}});if(ok){$('rep').value='';draw()}};
-$('dl').onclick=async()=>{const c=csv();try{saveFile(c.o+'.csv','\ufeff'+c.text,'text/csv');toast('הקובץ מוכן: '+c.n+' שורות')}catch{toast('הקובץ לא נשמר. אפשר להעתיק אותו כטקסט')}};
+$('dl').onclick=async()=>{const c=csv(run?.o);try{saveFile(c.o+'.csv','\ufeff'+c.text,'text/csv');toast('הקובץ מוכן: '+c.n+' שורות')}catch{toast('הקובץ לא נשמר. אפשר להעתיק אותו כטקסט')}};
 $('ld').onclick=()=>$('pf').click();
 $('pf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let t;try{t=await f.text();useFile(JSON.parse(t))}catch{return toast('זה לא קובץ מחירים תקין. צריך לבחור prices.json')}
  draw();results();if(!db)return toast('המחירים נטענו במכשיר הזה בלבד');toast('שומר את המחירים…');
  try{await store.savePrices(t,{date:pdate});toast('המחירים עודכנו לשניכם')}catch{toast('המחירים נטענו כאן, אבל לא נשמרו לשיתוף')}};
 $('lk').onclick=async()=>{if(matchMedia('(pointer:coarse)').matches)return toast('את זה עושים מהמחשב. לחיצה מהטלפון תנתק את הלפטופ');if(!confirm('יווצר מפתח חדש, והמפתח הקודם יפסיק לעבוד. להחליף את dobby_key.json בתיקייה בקובץ החדש?'))return;try{saveFile('dobby_key.json',JSON.stringify(await store.laptopKey()),'application/json');toast('שמרו את dobby_key.json בתיקייה של update_prices')}catch{toast('הקובץ לא נוצר. אפשר לנסות שוב')}};
-$('cp').onclick=()=>copy(msg(),'ההודעה לדובי הועתקה');$('cc').onclick=()=>copy(csv().text,'ה-CSV הועתק');
+$('cp').onclick=()=>copy(msg(run?.o),'ההודעה לדובי הועתקה');$('cc').onclick=()=>copy(csv(run?.o).text,'ה-CSV הועתק');
 const saveOrder=$('sv').onclick=async()=>{const L=items(),o=oid();if(!db)return void toast('אי אפשר לשמור הזמנה בלי חיבור');const it={};L.forEach(({id,...d})=>it[id]=d);
  try{await db.collection('orders').doc(o).set({at:Date.now(),items:it});L.forEach(x=>put(x.id,null));toast('ההזמנה נשמרה והרשימה ריקה',()=>L.forEach(({id,...d})=>put(id,d)));return true}catch{toast('ההזמנה לא נשמרה, הרשימה נשארה כמו שהיא')}};
 function drawOld(){$('olds').innerHTML=olds.map((o,i)=>`<div class="old"><span>${new Date(o.at).toLocaleDateString('he-IL')} · ${Object.keys(o.items||{}).length} מוצרים</span><button class="alt" data-i="${i}">שכפול</button></div>`).join('')}
