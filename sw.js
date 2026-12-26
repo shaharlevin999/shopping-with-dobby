@@ -1,4 +1,4 @@
-const V = 'app-7', FILES = ['./', 'index.html', 'db.js', 'supabase.js', 'manifest.webmanifest', 'icon-192.png'];
+const V = 'app-8', FILES = ['./', 'index.html', 'db.js', 'supabase.js', 'manifest.webmanifest', 'art/icon-192.png', 'art/dobby.webp', 'art/people.bin?2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('app-') && x !== V).map(x => caches.delete(x))))); self.clients.claim(); });
 // Network first, so a new version shows at once; the saved copy is only for no connection.
