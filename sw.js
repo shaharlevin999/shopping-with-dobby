@@ -1,4 +1,4 @@
-const V = 'app-6', FILES = ['./', 'index.html', 'db.js', 'supabase.js', 'manifest.webmanifest', 'icon-192.png'];
+const V = 'app-7', FILES = ['./', 'index.html', 'db.js', 'supabase.js', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('app-') && x !== V).map(x => caches.delete(x))))); self.clients.claim(); });
 // Network first, so a new version shows at once; the saved copy is only for no connection.
@@ -9,7 +9,7 @@ self.addEventListener('fetch', e => {
 // Notifications. The text comes from the family's own server function.
 self.addEventListener('push', e => {
   let m = {}; try { m = e.data.json(); } catch {}
-  e.waitUntil(self.registration.showNotification(m.title || 'הרשימה שלנו', { body: m.body || '', tag: m.tag, renotify: !!m.tag, icon: 'icon-192.png', lang: 'he', dir: 'rtl' }));
+  e.waitUntil(self.registration.showNotification(m.title || 'הרשימה שלנו', { body: m.body || '', tag: m.tag, renotify: !!m.tag, icon: 'art/icon-192.png', lang: 'he', dir: 'rtl' }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
