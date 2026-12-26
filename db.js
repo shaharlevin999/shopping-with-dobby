@@ -49,6 +49,7 @@ const store = (() => {
       if (box) { for (const k of await box.keys()) await box.delete(k); await box.put(key, new Response(text)).catch(() => {}); } return text;
     },
     pushTest: async endpoint => { const { data, error } = await sb.functions.invoke('push', { body: { endpoint } }); return !error && !!data?.ok; },
+    pushNotes: () => sb.functions.invoke('note-push', { body: {} }).catch(() => {}),
     laptopKey: async () => ({ url: URL_, apikey: KEY, key: await run(sb.rpc('new_upload_key')) })
   };
 })();
