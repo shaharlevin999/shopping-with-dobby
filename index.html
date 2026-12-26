@@ -78,6 +78,9 @@ aside{display:grid;gap:34px}summary{cursor:pointer;min-height:44px;display:flex;
 .old{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 #toast{position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:460px;background:#1c1a14;color:#fff;border-radius:14px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;z-index:9}
 #toast button{color:#ffd531;font-weight:700;padding:0 8px}
+#steps{list-style:none;margin:12px 0 0;padding:0;display:flex;gap:4px}#steps li{flex:1;font-size:12px;line-height:1.25;text-align:center;border-top:6px solid var(--line);padding-top:6px;color:var(--soft)}#steps .on{border-color:var(--red);color:var(--ink)}#steps [aria-current]{font-weight:700}
+#back{margin-top:16px}#rep{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:4px}
+#run h3{margin-top:18px;font-size:18px}.of{border:2px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}.of .ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.of .ch button{border:2px solid var(--ink);padding:0 14px;font-weight:500;flex:1 1 auto}.of .ch [aria-pressed=true]{background:var(--ink);color:var(--bg)}.of .up{color:var(--red);font-weight:700}#run .raw{white-space:pre-wrap;overflow-wrap:anywhere}
 #out{width:100%;height:160px;direction:ltr;font:13px/1.4 monospace;margin-top:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 </style>
 <main>
@@ -91,7 +94,11 @@ aside{display:grid;gap:34px}summary{cursor:pointer;min-height:44px;display:flex;
    <div class="btns"><button class="alt" id="lk">חיבור הלפטופ לעדכון אוטומטי</button><button class="alt" id="ld">טעינת קובץ מחירים ידנית</button></div>
    <details><summary>הערכת מחיר מוקדמת</summary><p class="soft" id="cmpn"></p><div id="cmp"></div><p class="soft" style="margin-top:10px">לפני משלוח (35.90 ₪ בשופרסל וברמי לוי) ובלי מבצעי מועדון. ירקות ביחידות מחושבים לפי משקל משוער: עגבניה 200 גרם, מלפפון 100 גרם.</p></details></section>
   <section><h2>שליחה לדובי</h2><p class="soft">דובי מציע מבצעים ותחליפים, ממלא רק מה שאישרתם ומדווח על כל פער. משלמים רק אתם.</p>
-   <div class="btns"><button class="go" id="dl">הורדת קובץ CSV</button><button class="alt" id="cp">העתקת ההודעה לדובי</button><button class="alt" id="cc">העתקת ה-CSV כטקסט</button></div>
+   <ol id="steps" aria-label="מצב ההזמנה"></ol>
+   <div class="btns"><button class="go" id="send">שלח לדובי</button></div>
+   <div id="back" hidden><label for="rep"><b>הדבק תשובה מדובי</b></label><textarea id="rep" rows="3" placeholder="מעתיקים את כל ההודעה של דובי ומדביקים כאן"></textarea><div class="btns"><button class="alt" id="rd">קריאת התשובה</button></div></div>
+   <div id="run"></div>
+   <details><summary>שליחה ידנית</summary><div class="btns"><button class="alt" id="dl">הורדת קובץ CSV</button><button class="alt" id="cp">העתקת ההודעה לדובי</button><button class="alt" id="cc">העתקת ה-CSV כטקסט</button></div></details>
    <p id="warn" class="soft" style="margin-top:10px" role="status"></p><textarea id="out" readonly hidden aria-label="טקסט להעתקה"></textarea></section>
   <section><h2>הזמנות קודמות</h2><p class="soft">שמירת הרשימה מאפשרת לשכפל אותה בפעם הבאה.</p>
    <div class="btns"><button class="alt" id="sv">סיימנו, לשמור ולהתחיל רשימה חדשה</button></div><div id="olds"></div></section>
@@ -205,7 +212,7 @@ function draw(){const L=items(),ul=$('list');$('cnt').textContent=L.length?`בר
   const lk=see(P[x.id]);if(li.dataset.l!==lk){li.dataset.l=lk;li.querySelector('.lk').innerHTML=lk}
   li.querySelector('b').textContent=x.qty+' '+unitOf(0,x.unit);const nt=li.querySelector('[data-a=note]');if(document.activeElement!==nt)nt.value=x.note||''});
  for(const[k,n]of nodes)if(!seen.has(k)){n.remove();nodes.delete(k)}
- compare(L);stat();$('warn').textContent=L.filter(x=>!P[x.id]&&!x.known).length?'יש ברשימה '+L.filter(x=>!P[x.id]&&!x.known).length+' פריטים בלי מוצר מדויק. דובי ישאל עליהם ולא ינחש.':'';for(const b of['dl','cp','cc','sv'])$(b).disabled=!L.length}
+ compare(L);stat();$('warn').textContent=L.filter(x=>!P[x.id]&&!x.known).length?'יש ברשימה '+L.filter(x=>!P[x.id]&&!x.known).length+' פריטים בלי מוצר מדויק. דובי ישאל עליהם ולא ינחש.':'';for(const b of['send','dl','cp','cc','sv'])$(b).disabled=!L.length}
 const cur=id=>{const o=items().find(x=>x.id===id);if(!o)return null;const n={...o};delete n.id;return n};
 $('list').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('li').dataset.id,a=b.dataset.a,o=cur(id);if(!o)return;const s=stepOf(o.unit);
  if(a==='+')put(id,{...o,qty:+(o.qty+s).toFixed(2)});if(a==='-'&&o.qty>s)put(id,{...o,qty:+(o.qty-s).toFixed(2)});
@@ -229,11 +236,11 @@ function compare(L){const pn=L.filter(x=>P[x.id]&&KEYS.some(s=>P[x.id].st[s])).l
 const pad=n=>String(n).padStart(2,'0'),oid=()=>{const d=new Date;return`GL-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`};
 const U={shufersal:q=>'https://www.shufersal.co.il/online/he/search?text='+encodeURIComponent(q),rami_levy:q=>'https://www.rami-levy.co.il/he/online/search?q='+encodeURIComponent(q),mahsanei_hashuk:q=>'https://www.mck.co.il/search/'+encodeURIComponent(q)};
 const cell=v=>{let s=String(v??'').replace(/[\r\n]+/g,' ');if(/^[=+\-@]/.test(s))s="'"+s;return/[",]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-function csv(){const o=oid(),rows=['order_id,line_id,store,product_name,brand,size_value,size_unit,barcode,store_sku,product_url,quantity,quantity_unit,weight_tolerance_pct,availability,ref_price,ref_price_unit,ref_price_date,promo_text,promo_min_qty,promo_total_price,promo_club,promo_end,note'.split(',')];
+function csv(o=oid()){const rows=['order_id,line_id,store,product_name,brand,size_value,size_unit,barcode,store_sku,product_url,quantity,quantity_unit,weight_tolerance_pct,availability,ref_price,ref_price_unit,ref_price_date,promo_text,promo_min_qty,promo_total_price,promo_club,promo_end,note'.split(',')];
  items().reverse().forEach((x,i)=>{const c=P[x.id];for(const s in SH){const t=c?c.st[s]:null,n=c?.name||x.name;
   rows.push([o,i+1,s,n,c?.brand,c?.size,c?.su,c?.bar,t?t[1]:'',U[s](t?t[2]:c?.bar||n),x.qty,x.unit,c?.sold==='kg'?20:0,t?'listed':t===0?'not_found':'unchecked',t?fmt(t[0]):'',t?c.sold:'',t?t[7]||DATE:'',t&&t[3]?t[5]||`${t[3]} ב-${fmt(t[4])}`:'',t&&t[3]||'',t&&t[4]?fmt(t[4]):'','',t&&t[6]||'',[c?'':'לא נבחר מוצר מדויק, לשאול לפני הוספה',c?.hint,t&&t[8]?'המחיר מסניף באר שבע ולא מהאונליין':'',c?.avg&&x.unit==='unit'?`אם נמכר רק במשקל: ${Math.max(.5,Math.round(x.qty*c.avg*2)/2)} ק"ג, מאושר`:'',x.note].filter(Boolean).join('. ')])}});
  return{o,text:rows.map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n',n:rows.length-1}}
-function msg(){const n=items().length;return`מצורף קובץ הזמנה. עבוד לפי השלבים, ואל תדלג על שלב.
+function msg(o=oid()){const n=items().length;return`מצורף קובץ הזמנה ${o}. עבוד לפי השלבים, ואל תדלג על שלב.
 
 שלב 1: בדיקה
 - קרא את כל הקובץ ואשר: ${n} מוצרים, ${n*3} שורות.
@@ -244,6 +251,12 @@ function msg(){const n=items().length;return`מצורף קובץ הזמנה. ע�
 א. דירוג הסופרים: סכום המוצרים שקיימים בכולם, דמי משלוח, ומה חסר בכל אחד.
 ב. מבצעים, ממוספרים M1, M2 וכן הלאה. לכל מבצע: סופר, מוצר, תנאי, תוקף, מועדון אם נדרש, כמה להוסיף מעבר לרשימה, כמה אשלם בסך הכול וכמה זול יותר ליחידה. ציין גם אם המבצע מגדיל את סכום הקנייה. אם אין מבצעים, כתוב זאת.
 ג. חוסרים, ממוספרים T1, T2 וכן הלאה. לכל מוצר חסר הצע עד 2 תחליפים, א' וב': שם, מותג, גודל, מחיר, הפרש בש"ח מהמוצר המקורי והפרש ל-100 גרם או 100 מ"ל. אם אין מחיר למקורי באותו סופר, השווה למחיר בסופר אחר וציין איזה.
+ד. בסוף ההודעה הוסף בלוק קוד לאפליקציה שלי, שורה לכל פריט, בדיוק במבנה הזה, מספרים בלי ₪, ובלי התו | בתוך טקסט:
+#APP|${o}
+S|סופר|סכום מוצרים|דמי משלוח|מספר חסרים
+M|M1|סופר|מוצר ותנאי המבצע|כמה להוסיף|סה"כ לתשלום על המוצר|שינוי בסכום הקנייה
+T|T1|line_id|מוצר חסר|א|תחליף|מחיר התחליף|הפרש מהמקורי|סופר
+#END
 עצור וחכה. אענה למשל: "רמי לוי, M1 כן, M2 לא, T1 א, T2 לוותר". מה שלא עניתי עליו לא מוסיפים ולא מחליפים.
 
 שלב 3: מילוי העגלה
@@ -257,32 +270,75 @@ function msg(){const n=items().length;return`מצורף קובץ הזמנה. ע�
 - חוסרים ותחליפים: מה לא נכנס, מה הוחלף ובכמה זה שינה את הסכום.
 - תוספות: מה נוסף בגלל מבצע שאישרתי.
 - סיכום: סכום לפי הקובץ, סכום העגלה, דמי משלוח והפער הכולל. אם אין פערים, כתוב זאת.
-- צרף צילום מסך של העגלה וקובץ CSV: order_id, line_id, store, product_name, status, csv_quantity, cart_quantity, csv_price, cart_price, price_diff, promo_applied, substitute_for, note.
+- צרף צילום מסך של העגלה, ובסוף ההודעה בלוק קוד לאפליקציה שלי. שורת R לכל line_id בהזמנה, גם למוצר חסר. המחירים הם סך השורה ולא ליחידה. לתוספת מבצע כתוב + במקום line_id:
+#APP|${o}
+R|line_id|מוצר בעגלה|status|כמות בקובץ|כמות בעגלה|מחיר בקובץ|מחיר בעגלה|הערה
+C|סופר|סכום מוצרים בעגלה|דמי משלוח
+#END
 - ערכי status: as_requested, price_changed, qty_changed, substituted, missing, added_promo.
 
 עצור לפני התשלום. אסור לשלם או לאשר הזמנה.
 אם יש חסימה, בדיקת רובוט, קוד SMS או סיסמה: עצור ופנה אליי. אל תבקש סיסמה בצ'אט.`}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch{const o=$('out');o.hidden=false;o.value=t;o.focus();o.select();toast('סמנו והעתיקו מהתיבה')}}
+// Dubi round trip. State lives in config/dubi so both people see the same step.
+const STEP=['רשימה','אצל דובי','לאישור שלכם','ממלא עגלה','העגלה מוכנה'],ST={as_requested:'כמו שביקשתם',price_changed:'המחיר השתנה',qty_changed:'הכמות השתנתה',substituted:'הוחלף',missing:'חסר',added_promo:'נוסף במבצע'};let run=null;
+const num=s=>{const m=String(s??'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069,₪\s]/g,'').replace(/[−–]/g,'-').match(/^[+-]?\d+(\.\d+)?/);return m?+m[0]:null},nis=n=>n===null||n===undefined?'לא צוין':fmt(n)+' ₪',dif=n=>n===null||n===undefined?'הפרש לא צוין':n===0?'אותו מחיר':(n>0?'יקר ב-':'זול ב-')+fmt(Math.abs(n))+' ₪',T=s=>String(s||'').slice(0,200);
+function parse(t){const r={o:'',S:[],M:[],T:[],R:[],C:null};for(let l of t.split(/\r?\n/)){l=l.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069`]/g,'').trim().replace(/^\|\s*/,'');const a=l.split('|').map(x=>x.trim().replace(/^\*+|\*+$/g,''));
+  if(a[0]==='#APP')r.o=T(a[1]);else if(a[0]==='S'&&num(a[2])!==null)r.S.push({s:T(a[1]),sum:num(a[2]),del:num(a[3]),miss:num(a[4])});
+  else if(a[0]==='M'&&/^M\d+$/.test(a[1]))r.M.push({k:a[1],s:T(a[2]),p:T(a[3]),add:T(a[4]),tot:num(a[5]),d:num(a[6])});
+  else if(a[0]==='T'&&/^T\d+$/.test(a[1])&&a.length>=8){let g=r.T.find(x=>x.k===a[1]);if(!g)r.T.push(g={k:a[1],id:T(a[2]),p:T(a[3]),op:[]});g.op.push({l:T(a[4]).slice(0,3),p:T(a[5]),c:num(a[6]),d:num(a[7]),s:T(a[8])})}
+  else if(a[0]==='R'&&ST[a[3]])r.R.push({id:T(a[1]),p:T(a[2]),st:a[3],q0:num(a[4]),q:num(a[5]),c0:num(a[6]),c:num(a[7]),n:T(a[8])});
+  else if(a[0]==='C'&&num(a[2])!==null)r.C={s:T(a[1]),sum:num(a[2]),del:num(a[3])}}return r}
+async function setRun(d){const was=run;run=d;drawRun();try{const f=db.collection('config').doc('dubi');d?await f.set(d):await f.delete();return true}catch{run=was;drawRun();toast('לא נשמר. בדקו את החיבור ונסו שוב');return false}}
+const ansText=()=>`הזמנה ${run.o}: ${[run.ans?.S,...(run.S.length?run.M:[]).map(m=>m.k+' '+(run.ans?.[m.k]||'לא')),...run.T.map(t=>t.k+' '+(run.ans?.[t.k]||'לוותר'))].filter(Boolean).join(', ')}. המשך לשלב 3.`;
+function drawRun(){const s=run?.step||0;$('steps').innerHTML=STEP.map((t,i)=>`<li class="${i<=s?'on':''}" ${i===s?'aria-current="step"':''}>${t}</li>`).join('');$('send').textContent=s?'שליחה מחדש לדובי':'שלח לדובי';$('send').className=s?'alt':'go';$('back').hidden=!s;const el=$('run');if(!s){el.innerHTML='';return}
+ const b=(k,v,t)=>`<button data-k="${esc(k)}" data-v="${esc(v)}" aria-pressed="${run.ans?.[k]===v}">${esc(t)}</button>`;let h='';
+ if(s===2||s===3){const left=(run.S.length&&!run.ans?.S?1:0)+[...run.M,...run.T].filter(x=>!run.ans?.[x.k]).length;
+  if(run.S.length)h+=`<h3>מאיפה מזמינים?</h3>`+run.S.map(x=>`<div class="of"><b>${esc(x.s)}</b>: ${nis(x.sum)} + משלוח ${nis(x.del)}${x.miss?`, חסרים ${x.miss}`:''}<div class="ch">${b('S',x.s,'לבחור ב'+x.s)}</div></div>`).join('');
+  if(run.M.length)h+='<h3>מבצעים</h3>'+run.M.map(m=>`<div class="of"><b>${esc(m.p)}</b><p class="soft">${esc(m.s)} · להוסיף ${esc(m.add)} · סה״כ ${nis(m.tot)}</p>${m.d===null?'':`<p>${m.d===0?'הקנייה לא משתנה':m.d>0?`<span class="up">הקנייה גדלה ב-${fmt(m.d)} ₪</span>`:`הקנייה קטנה ב-${fmt(-m.d)} ₪`}</p>`}<div class="ch">${b(m.k,'כן','להוסיף')}${b(m.k,'לא','לא תודה')}</div></div>`).join('');
+  if(run.T.length)h+='<h3>חסרים ותחליפים</h3>'+run.T.map(t=>`<div class="of"><b>חסר: ${esc(t.p)}</b>${t.op.map(o=>`<p>${esc(o.l)}. ${esc(o.p)} · ${nis(o.c)} · <span class="${o.d>0?'up':''}">${dif(o.d)}</span>${o.s?` <span class="soft">${esc(o.s)}</span>`:''}</p>`).join('')}<div class="ch">${t.op.map(o=>b(t.k,o.l,'לאשר '+o.l)).join('')}${b(t.k,'לוותר','לוותר')}</div></div>`).join('');
+  h+=`<p class="soft" style="margin-top:12px">${left?`נשארו ${left} החלטות. מה שלא אושר לא ייכנס לעגלה.`:'הכול הוחלט.'}</p><div class="btns"><button class="go" data-do="ans" ${run.S.length&&!run.ans?.S?'disabled':''}>שליחת ההחלטות לדובי</button></div>`}
+ if(s===4){const rows=run.R,got=new Set(rows.map(x=>x.id)),no=(run.lines||[]).filter(l=>!got.has(String(l.id))),df=rows.filter(x=>x.st!=='as_requested'||(x.c!==null&&x.c0!==null&&Math.abs(x.c-x.c0)>.009)||(x.q!==null&&x.q0!==null&&x.q!==x.q0)),bq=rows.filter(x=>{const l=(run.lines||[]).find(l=>String(l.id)===x.id);return l&&x.q0!==null&&l.q!==x.q0}),sum=rows.reduce((t,x)=>t+(x.st==='missing'?0:x.c||0),0),gap=rows.reduce((t,x)=>t+(x.st==='missing'?0:x.c||0)-(x.c0||0),0);
+  h+=`<h3>הקובץ מול העגלה</h3>${run.C?`<p><b>${esc(run.C.s)}: ${nis(run.C.sum)}${run.C.del===null?'':` + משלוח ${nis(run.C.del)} = ${nis(run.C.sum+run.C.del)}`}</b></p>`:''}<p>${Math.abs(gap)<.01?'אין פער כולל במחיר':gap>0?`<span class="up">העגלה יקרה ב-${fmt(gap)} ₪ מהקובץ</span>`:`העגלה זולה ב-${fmt(-gap)} ₪ מהקובץ`}</p>`;
+  const al=[];if(no.length)al.push('דובי לא דיווח על: '+no.map(l=>l.n).join(', '));if(bq.length)al.push('הכמות המבוקשת בדוח שונה ממה ששלחתם: '+bq.map(x=>x.p).join(', '));if(run.C&&Math.abs(run.C.sum-sum)>.05)al.push(`סכום השורות הוא ${fmt(sum)} ₪, אבל דובי כתב ${fmt(run.C.sum)} ₪`);
+  if(al.length)h+=`<div class="of" style="border-color:var(--red)"><b>לבדוק לפני תשלום</b>${al.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`;
+  h+=df.length?df.map(x=>`<div class="of"><b>${esc(x.p)}</b><p>${ST[x.st]}${x.q!==null&&x.q0!==null&&x.q!==x.q0?` · כמות ${x.q0} ← ${x.q}`:''}${x.st!=='missing'&&x.c!==null&&x.c0!==null&&x.c!==x.c0?` · <span class="${x.c>x.c0?'up':''}">${dif(x.c-x.c0)}</span>`:''}</p>${x.n?`<p class="soft">${esc(x.n)}</p>`:''}</div>`).join(''):'<p>כל המוצרים שדווחו זהים לקובץ.</p>';
+  h+='<p class="soft" style="margin-top:12px">זה מה שדובי דיווח. לפני תשלום עוברים בעצמכם על העגלה באתר.</p><div class="btns"><button class="go" data-do="paid">שילמנו, לשמור ולהתחיל רשימה חדשה</button></div>'}
+ h+='<div class="btns"><button class="alt" data-do="stop">ביטול המעקב אחרי ההזמנה</button></div>';el.innerHTML=h}
+$('run').onclick=async e=>{const b=e.target.closest('button');if(!b||!run)return;if(b.dataset.k){const{k,v}=b.dataset;const ok=await setRun({...run,step:2,ans:{...run.ans,[k]:v}});if(ok)[...$('run').querySelectorAll('[data-k]')].find(x=>x.dataset.k===k&&x.dataset.v===v)?.focus({preventScroll:true});return}
+ const a=b.dataset.do;if(a==='ans'){const t=ansText();if(await give(t))await setRun({...run,step:3})}
+ if(a==='stop'){const was=run;if(await setRun(null))toast('המעקב בוטל. הרשימה לא השתנתה',()=>setRun(was))}
+ if(a==='paid'){if(await saveOrder())await setRun(null)}};
+// On a phone opens the share sheet; on a computer copies the text and downloads the file.
+async function give(text,file){const cp=navigator.clipboard?.writeText(text).then(()=>true,()=>false)||Promise.resolve(false),d={text};if(file)d.files=[file];
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.(d))try{await navigator.share(d);toast('נשלח. ההודעה גם הועתקה, אם צריך להדביק');return true}catch(e){if(e.name==='AbortError')return false}
+ if(file)saveFile(file.name,file,'text/csv');if(await cp)toast(file?'הקובץ ירד וההודעה הועתקה. מצרפים ומדביקים לדובי':'התשובה הועתקה. מדביקים לדובי');else await copy(text,'ההודעה הועתקה');return true}
+$('send').onclick=async()=>{const o=oid(),c=csv(o),lines=items().reverse().map((x,i)=>({id:i+1,n:P[x.id]?.name||x.name||'מוצר',q:x.qty}));if(!await give(msg(o),new File(['\ufeff'+c.text],o+'.csv',{type:'text/csv'})))return;await setRun({o,step:1,at:Date.now(),lines,S:[],M:[],T:[],R:[],C:null,ans:{}})};
+$('rd').onclick=async()=>{const r=parse($('rep').value),ask='אין בהודעה בלוק לאפליקציה. שלח שוב רק את הבלוק, מ-#APP עד #END, במבנה שביקשתי.';if(!run)return;
+ if(!r.S.length&&!r.M.length&&!r.T.length&&!r.R.length)return toast('לא מצאתי בהודעה את הבלוק לאפליקציה',null),$('out').hidden=false,$('out').value=ask,$('warn').textContent='שלחו לדובי את הטקסט שבתיבה למטה, והדביקו את מה שיחזיר.';
+ if(r.o!==run.o)return toast(r.o?`זו תשובה להזמנה אחרת (${r.o})`:'חסר מספר הזמנה בתשובה. מעתיקים את כל הבלוק');
+ $('out').hidden=true;const ok=await setRun(r.R.length?{...run,step:4,R:r.R,C:r.C}:{...run,step:2,S:r.S,M:r.M,T:r.T,ans:{}});if(ok){$('rep').value='';draw()}};
 $('dl').onclick=async()=>{const c=csv();try{saveFile(c.o+'.csv','\ufeff'+c.text,'text/csv');toast('הקובץ מוכן: '+c.n+' שורות')}catch{toast('הקובץ לא נשמר. אפשר להעתיק אותו כטקסט')}};
 $('ld').onclick=()=>$('pf').click();
 $('pf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let t;try{t=await f.text();useFile(JSON.parse(t))}catch{return toast('זה לא קובץ מחירים תקין. צריך לבחור prices.json')}
  draw();results();if(!db)return toast('המחירים נטענו במכשיר הזה בלבד');toast('שומר את המחירים…');
  try{await store.savePrices(t,{date:pdate});toast('המחירים עודכנו לשניכם')}catch{toast('המחירים נטענו כאן, אבל לא נשמרו לשיתוף')}};
-$('lk').onclick=async()=>{try{saveFile('dobby_key.json',JSON.stringify(await store.laptopKey()),'application/json');toast('שמרו את dobby_key.json בתיקייה של update_prices')}catch{toast('הקובץ לא נוצר. אפשר לנסות שוב')}};
+$('lk').onclick=async()=>{if(matchMedia('(pointer:coarse)').matches)return toast('את זה עושים מהמחשב. לחיצה מהטלפון תנתק את הלפטופ');if(!confirm('יווצר מפתח חדש, והמפתח הקודם יפסיק לעבוד. להחליף את dobby_key.json בתיקייה בקובץ החדש?'))return;try{saveFile('dobby_key.json',JSON.stringify(await store.laptopKey()),'application/json');toast('שמרו את dobby_key.json בתיקייה של update_prices')}catch{toast('הקובץ לא נוצר. אפשר לנסות שוב')}};
 $('cp').onclick=()=>copy(msg(),'ההודעה לדובי הועתקה');$('cc').onclick=()=>copy(csv().text,'ה-CSV הועתק');
-$('sv').onclick=async()=>{const L=items(),o=oid();if(!db)return toast('אי אפשר לשמור הזמנה בלי חיבור');const it={};L.forEach(({id,...d})=>it[id]=d);
- try{await db.collection('orders').doc(o).set({at:Date.now(),items:it});L.forEach(x=>put(x.id,null));toast('ההזמנה נשמרה והרשימה ריקה',()=>L.forEach(({id,...d})=>put(id,d)))}catch{toast('ההזמנה לא נשמרה, הרשימה נשארה כמו שהיא')}};
+const saveOrder=$('sv').onclick=async()=>{const L=items(),o=oid();if(!db)return void toast('אי אפשר לשמור הזמנה בלי חיבור');const it={};L.forEach(({id,...d})=>it[id]=d);
+ try{await db.collection('orders').doc(o).set({at:Date.now(),items:it});L.forEach(x=>put(x.id,null));toast('ההזמנה נשמרה והרשימה ריקה',()=>L.forEach(({id,...d})=>put(id,d)));return true}catch{toast('ההזמנה לא נשמרה, הרשימה נשארה כמו שהיא')}};
 function drawOld(){$('olds').innerHTML=olds.map((o,i)=>`<div class="old"><span>${new Date(o.at).toLocaleDateString('he-IL')} · ${Object.keys(o.items||{}).length} מוצרים</span><button class="alt" data-i="${i}">שכפול</button></div>`).join('')}
 $('olds').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||!ready)return;const it=olds[b.dataset.i].items,have=new Set(items().map(x=>x.id)),nw=Object.keys(it).filter(k=>!have.has(k));nw.forEach((k,i)=>put(k,{...it[k],at:Date.now()+i}));toast(nw.length?nw.length+' מוצרים נוספו לרשימה':'כל המוצרים כבר ברשימה',nw.length?()=>nw.forEach(k=>put(k,null)):null)};
 addEventListener('beforeunload',e=>{if(mode!=='local'&&Object.keys(pend).length)e.preventDefault()});
 addEventListener('online',flush);
 
 const saveFile=(n,t,m)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
-async function boot(){rem=new Map(load('gl-items',[]));if(rem.size)ready=true;draw();drawWho();results();db=store.db;
+async function boot(){rem=new Map(load('gl-items',[]));if(rem.size)ready=true;draw();drawRun();drawWho();results();db=store.db;
   const w=setTimeout(()=>{{mode='off';$('et').textContent='לא הצלחנו להגיע לרשימה';$('ep').textContent='ממשיכים לנסות. בדקו את החיבור לאינטרנט.';stat()}},10000);
  db.collection('items').onSnapshot(s=>{rem=new Map(s.docs.map(d=>[d.id,d.data()]));keep('gl-items',[...rem]);if(!s.metadata.fromCache){clearTimeout(w);if(!ready){ready=true;results()}if(mode!=='ro')mode='ok';if(Object.keys(pend).length)flush()}draw()},()=>{clearTimeout(w);mode='off';draw()});
  store.people().then(l=>{ppl=l;if(!ppl.some(x=>x.name===me)){me=l.find(x=>x.mine)?.name||'';keep('gl-who',me)}keep('gl-ppl',ppl);drawWho();draw()}).catch(()=>{ppl=load('gl-ppl',[]);drawWho();draw()});
  db.collection('config').doc('prices').onSnapshot(async s=>{const a=s.data()?.at;if(!a||a===passet)return;passet=a;try{useFile(JSON.parse(await store.loadPrices(a)));draw();results()}catch{passet='';toast('קובץ המחירים לא נטען. מוצגים המחירים הקודמים')}},()=>{});
+ db.collection('config').doc('dubi').onSnapshot(s=>{const d=s.exists?s.data():null;if(JSON.stringify(d)!==JSON.stringify(run)){run=d;drawRun()}},()=>{});
  db.collection('photos').onSnapshot(s=>{photos=Object.fromEntries(s.docs.map(d=>[d.id,d.data().img]));draw();results()},()=>{});
  db.collection('orders').orderBy('at','desc').limit(12).onSnapshot(s=>{olds=s.docs.map(d=>d.data());drawOld()},()=>{})}
 $('out2').onclick=async()=>{if(Object.keys(pend).length)return toast('יש שינויים שעוד לא נשמרו. נסו שוב כשיש חיבור');for(const k of ['gl-items','gl-ppl','gl-who','gl-pend'])try{localStorage.removeItem(k)}catch{}await store.signOut();location.reload()};

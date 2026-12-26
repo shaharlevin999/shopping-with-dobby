@@ -56,12 +56,27 @@ def older(key):
     return max(found, key=lambda x: x[0]) if found else None
 
 
+def my_key():
+    """Newest key file here, also when the browser saved it as 'dobby_key (1).json'."""
+    f = sorted(HERE.glob("dobby_key*.json"), key=lambda x: x.stat().st_mtime)
+    return json.loads(f[-1].read_text(encoding="utf-8-sig")) if f else None
+
+
+def key_refused():
+    """Asks the server with an empty file: a good key gets 'bad price file', an old key gets 401. Nothing is saved."""
+    try:
+        k = my_key()
+        return bool(k) and httpx.post(k["url"] + "/rest/v1/rpc/upload_prices", headers={"apikey": k["apikey"]}, timeout=30,
+                                      json={"p_key": k["key"], "p_gz": "", "p_info": {}}).status_code in (401, 403)
+    except Exception:
+        return False
+
+
 def upload(text, info):
     """Send the prices to the family app. The key only allows replacing the price file, nothing else."""
-    f = HERE / "dobby_key.json"
-    if not f.exists():
+    k = my_key()
+    if not k:
         return say("dobby_key.json is not in this folder, so load prices.json in the app by hand.")
-    k = json.loads(f.read_text(encoding="utf-8-sig"))
     r = httpx.post(k["url"] + "/rest/v1/rpc/upload_prices", headers={"apikey": k["apikey"]}, timeout=120,
                    json={"p_key": k["key"], "p_gz": base64.b64encode(gzip.compress(text.encode("utf-8"), mtime=0)).decode(), "p_info": info})
     if r.status_code < 300:
@@ -116,7 +131,11 @@ def promo(rows, price, now):
 
 
 def main():
-    say("Version 2, uploads by itself")
+    say("Version 3, uploads by itself")
+    if key_refused():
+        say("STOPPED: dobby_key.json is old. On this computer, in the app, press the laptop button once,")
+        say("put the new dobby_key.json in this folder, and run again.")
+        return 1
     now, data, used, dates = datetime.now(), {}, {}, {}
     for key, slug, sid in STORES:
         say(f"Loading {key} (can take a few minutes)...")
