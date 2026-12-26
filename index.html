@@ -96,7 +96,7 @@ aside{display:grid;gap:34px}summary{cursor:pointer;min-height:44px;display:flex;
    <details><summary>הערכת מחיר מוקדמת</summary><p class="soft" id="cmpn"></p><div id="cmp"></div><p class="soft" style="margin-top:10px">לפני משלוח (35.90 ₪ בשופרסל וברמי לוי) ובלי מבצעי מועדון. ירקות ביחידות מחושבים לפי משקל משוער: עגבניה 200 גרם, מלפפון 100 גרם.</p></details></section>
   <section><h2>שליחה לדובי</h2><p class="soft">דובי מציע מבצעים ותחליפים, ממלא רק מה שאישרתם ומדווח על כל פער. משלמים רק אתם.</p>
    <ol id="steps" aria-label="מצב ההזמנה"></ol>
-   <div class="btns" id="snd"><button class="go" id="send">1. העתק הודעה לדובי</button><button class="go" id="sendf">2. שמור את קובץ עגלת הקניות</button><button class="alt" id="cc">או: העתק את העגלה כטקסט</button><p class="soft" id="fh"></p></div>
+   <div id="snd"><div class="btns" id="shb" hidden><button class="go" id="share">שלח לדובי במיוז</button><p class="soft">בחלון שנפתח בוחרים Muse ולוחצים שליחה. אם הגיע רק הקובץ, מדביקים בשיחה את ההודעה: היא כבר הועתקה.</p></div><details id="man"><summary>שליחה בהעתקה ובקובץ</summary><div class="btns"><button class="go" id="send">1. העתק הודעה לדובי</button><button class="go" id="sendf">2. שמור את קובץ עגלת הקניות</button><button class="alt" id="cc">או: העתק את העגלה כטקסט</button><p class="soft" id="fh"></p></div></details></div>
    <div id="back" hidden><label for="rep"><b>הדבק תשובה מדובי</b></label><textarea id="rep" rows="3" placeholder="מעתיקים את כל ההודעה של דובי ומדביקים כאן"></textarea><div class="btns"><button class="alt" id="rd">קריאת התשובה</button></div></div>
    <div id="run"></div>
    <p id="warn" class="soft" style="margin-top:10px" role="status"></p><textarea id="out" readonly hidden aria-label="טקסט להעתקה"></textarea></section>
@@ -212,7 +212,7 @@ function draw(){const L=items(),ul=$('list');$('cnt').textContent=L.length?`בר
   const lk=see(P[x.id]);if(li.dataset.l!==lk){li.dataset.l=lk;li.querySelector('.lk').innerHTML=lk}
   li.querySelector('b').textContent=x.qty+' '+unitOf(0,x.unit);const nt=li.querySelector('[data-a=note]');if(document.activeElement!==nt)nt.value=x.note||'';li.querySelector('select').value=x.sub||''});
  for(const[k,n]of nodes)if(!seen.has(k)){n.remove();nodes.delete(k)}
- compare(L);stat();$('warn').textContent=L.filter(x=>!P[x.id]&&!x.known).length?'יש ברשימה '+L.filter(x=>!P[x.id]&&!x.known).length+' פריטים בלי מוצר מדויק. דובי ישאל עליהם ולא ינחש.':'';for(const b of['send','sendf','cc','sv'])$(b).disabled=!L.length}
+ compare(L);stat();$('warn').textContent=L.filter(x=>!P[x.id]&&!x.known).length?'יש ברשימה '+L.filter(x=>!P[x.id]&&!x.known).length+' פריטים בלי מוצר מדויק. דובי ישאל עליהם ולא ינחש.':'';for(const b of['share','send','sendf','cc','sv'])$(b).disabled=!L.length}
 const cur=id=>{const o=items().find(x=>x.id===id);if(!o)return null;const n={...o};delete n.id;return n};
 $('list').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('li').dataset.id,a=b.dataset.a,o=cur(id);if(!o)return;const s=stepOf(o.unit);
  if(a==='+')put(id,{...o,qty:+(o.qty+s).toFixed(2)});if(a==='-'&&o.qty>s)put(id,{...o,qty:+(o.qty-s).toFixed(2)});
@@ -314,6 +314,12 @@ $('run').onclick=async e=>{const b=e.target.closest('button');if(!b||!run)return
  if(a==='paid'){if(await saveOrder())await setRun(null)}};
 const phone=()=>matchMedia('(pointer:coarse)').matches;
 const begin=k=>{const o=run?.step===1?run.o:oid(),lines=items().reverse().map((x,i)=>({id:i+1,n:P[x.id]?.name||x.name||'מוצר',q:x.qty}));return{...(run?.step===1?run:{step:1,at:Date.now(),P:[],S:[],M:[],T:[],R:[],C:null,ans:{}}),o,lines,[k]:true}};
+// Phone: one share with both the message and the file. The message is also copied, since an app may keep only the file.
+{const ok=phone()&&navigator.canShare?.({files:[new File(['a'],'a.csv',{type:'text/csv'})]});$('shb').hidden=!ok;$('man').open=!ok}
+$('share').onclick=async()=>{const n=begin('f'),t=msg(n.o),f=new File(['\ufeff'+csv(n.o).text],n.o+'.csv',{type:'text/csv'}),d={files:[f],text:t};n.m=true;
+ navigator.clipboard?.writeText(t).catch(()=>{});
+ try{await navigator.share(navigator.canShare(d)?d:{files:[f]});toast('אם דובי קיבל רק את הקובץ, הדביקו לו את ההודעה')}catch(e){if(e.name!=='AbortError'){$('man').open=true;toast('השיתוף לא נפתח. אפשר להעתיק ולשמור בכפתורים שלמטה')}return}
+ await setRun(n)};
 $('send').onclick=()=>{const n=begin('m');copy(msg(n.o),'ההודעה הועתקה. מדביקים אותה בשיחה עם דובי');setRun(n)};
 $('sendf').onclick=async()=>{const n=begin('f'),f=new File(['\ufeff'+csv(n.o).text],n.o+'.csv',{type:'text/csv'});
  if(phone()&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});toast('הקובץ הועבר לשיתוף')}catch(e){if(e.name==='AbortError')return;saveFile(f.name,f,'text/csv');toast('הקובץ נשמר. מצרפים אותו לדובי')}
