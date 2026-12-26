@@ -1,10 +1,17 @@
 name: prices
+# Twice a day: downloads the chains' official public price files and keeps the result on the "prices" branch.
+# No passwords or keys are used. The family database picks the file up from there.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '23 3 * * *'
+    - cron: '23 14 * * *'
   push:
+    branches: [main]
     paths: ['.github/workflows/prices.yml', 'laptop/update_prices.py']
 permissions:
-  contents: read
+  contents: write
+concurrency: prices
 jobs:
   prices:
     runs-on: ubuntu-latest
@@ -14,5 +21,23 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install -q israeli-prices==0.3.1
+      - name: Last good copies, for a store that has no file today
+        run: |
+          git fetch -q origin prices && for s in shufersal rami_levy mahsanei_hashuk; do
+            git show origin/prices:last_$s.json.gz 2>/dev/null | gunzip > laptop/last_$s.json || rm -f laptop/last_$s.json
+          done || echo "first run"
       - run: python laptop/update_prices.py
-      - run: ls -la laptop
+      - name: Check and publish
+        run: |
+          python - <<'P'
+          import gzip, json, pathlib, sys, time
+          d = json.loads(pathlib.Path('laptop/prices.json').read_text(encoding='utf-8'))
+          n = [sum(1 for x in d['items'] if x[6 + i]) for i in range(3)]
+          print(n, d['dates'], d['stores'])
+          if len(d['items']) < 20000 or min(n) < 5000: sys.exit('The file looks incomplete, so the previous one stays.')
+          o = pathlib.Path('out'); o.mkdir()
+          for f in pathlib.Path('laptop').glob('*.json'): (o / (f.name + '.gz')).write_bytes(gzip.compress(f.read_bytes(), mtime=0))
+          (o / 'meta.json').write_text(json.dumps({'at': int(time.time() * 1000), 'date': d['date'], 'dates': d['dates'], 'products': len(d['items']), 'per_store': n}))
+          P
+          cd out && git init -q -b prices && git add -A && git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Prices"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prices
