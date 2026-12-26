@@ -116,6 +116,7 @@ def promo(rows, price, now):
 
 
 def main():
+    say("Version 2, uploads by itself")
     now, data, used, dates = datetime.now(), {}, {}, {}
     for key, slug, sid in STORES:
         say(f"Loading {key} (can take a few minutes)...")
