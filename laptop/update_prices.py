@@ -108,6 +108,8 @@ def fetch(slug, kind, sid=None):
         ref = a.latest(kind, store_id=sid)
     except ilp.FileNotFound:
         seen = list(a.iter_files())
+        from collections import Counter
+        say("  full-price files by store: " + json.dumps(dict(Counter(f"{f.store_id}" for f in seen if f.name.lower().startswith("pricefull"))), ensure_ascii=False)[:900])
         mine = [f.name for f in seen if f.store_id and f.store_id.isdigit() and int(f.store_id) == int(sid or -1)]
         raise RuntimeError(f"the chain lists {len(seen)} files now, {len(mine)} for store {sid}. Examples: {', '.join((mine or [f.name for f in seen])[:3]) or 'none'}")
     return ilp.parse(a.download(ref))
