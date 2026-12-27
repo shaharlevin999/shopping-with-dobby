@@ -50,6 +50,7 @@ const store = (() => {
     },
     pushTest: async endpoint => { const { data, error } = await sb.functions.invoke('push', { body: { endpoint } }); return !error && !!data?.ok; },
     pushNotes: () => sb.functions.invoke('note-push', { body: {} }).catch(() => {}),
+    mail: async body => { const { data, error } = await sb.functions.invoke('mail', { body }); if (error) throw error; return data; },
     laptopKey: async () => ({ url: URL_, apikey: KEY, key: await run(sb.rpc('new_upload_key')) })
   };
 })();
